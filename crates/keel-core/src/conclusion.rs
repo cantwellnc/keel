@@ -27,6 +27,7 @@ mod tests {
     use super::*;
     use Conclusion::*;
 
+    // covers: P8
     #[test]
     fn failure_dominates() {
         assert_eq!(run_conclusion(&[Success, Cancelled, Failure]), Failure);

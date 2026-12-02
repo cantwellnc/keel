@@ -5,8 +5,8 @@ use crate::matrix::{self, id_key, Req, Rung};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Path -> rung table (first matching prefix wins). Files matching nothing here are
-/// classified by [`classify`]'s fallback: unit/property if the file contains tests,
-/// otherwise an implementation annotation.
+/// classified by [`classify`]'s fallback (unit/property for Rust). Unit/property and
+/// bounded-model tags only count when at a test site; see [`scan_text`].
 pub const RUNG_TABLE: &[(&str, Rung)] = &[
     ("formal/aeneas/", Rung::Proof),
     ("formal/veil/", Rung::Model),
@@ -63,30 +63,73 @@ fn tag_ids(line: &str) -> Option<Vec<String>> {
     )
 }
 
-pub fn classify(path: &str, text: &str) -> Rung {
+/// Rung a file's test-site tags count toward (path table, else unit/property for Rust
+/// files). Tags that are not at a test site are demoted to [`Rung::Impl`] by [`scan_text`].
+pub fn classify(path: &str, _text: &str) -> Rung {
     for (prefix, rung) in RUNG_TABLE {
         if path.starts_with(prefix) {
             return *rung;
         }
     }
-    let has_tests =
-        path.contains("/tests/") || text.contains("#[test") || text.contains("proptest!");
-    if path.ends_with(".rs") && has_tests {
+    if path.ends_with(".rs") {
         Rung::Unit
     } else {
         Rung::Impl
     }
 }
 
+/// How far above a test fn a tag may sit and still count as a test-site tag.
+const TEST_SITE_WINDOW: usize = 8;
+
+/// For each line, is it inside a `proptest! { ... }` block (brace-depth tracked)?
+fn proptest_lines(lines: &[&str]) -> Vec<bool> {
+    let mut out = Vec::with_capacity(lines.len());
+    let mut depth: i64 = 0; // >0 while inside a proptest! block
+    for l in lines {
+        let delta = l.matches('{').count() as i64 - l.matches('}').count() as i64;
+        if depth == 0 && l.contains("proptest!") {
+            out.push(false);
+            depth = delta.max(1);
+            continue;
+        }
+        out.push(depth > 0);
+        if depth > 0 {
+            depth += delta;
+        }
+    }
+    out
+}
+
+/// Does a test fn (`#[test]` attribute, or a fn in a `proptest!` block) start within
+/// [`TEST_SITE_WINDOW`] lines below line index `i`?
+fn at_test_site(lines: &[&str], in_pt: &[bool], i: usize) -> bool {
+    let end = (i + 1 + TEST_SITE_WINDOW).min(lines.len());
+    (i + 1..end).any(|j| {
+        let t = lines[j].trim_start();
+        t.starts_with("#[test") || (in_pt[j] && (t.starts_with("fn ") || t.contains(" fn ")))
+    })
+}
+
 pub fn scan_text(path: &str, text: &str) -> Vec<Tag> {
     let rung = classify(path, text);
+    let lines: Vec<&str> = text.lines().collect();
+    let in_pt = proptest_lines(&lines);
     let mut out = Vec::new();
-    for (i, line) in text.lines().enumerate() {
+    for (i, line) in lines.iter().enumerate() {
         if let Some(ids) = tag_ids(line) {
+            // Unit/property and bounded-model coverage must sit at a test; a tag on any
+            // other item is an implementation annotation and never counts as coverage.
+            let r = if matches!(rung, Rung::Unit | Rung::ModelBounded)
+                && !at_test_site(&lines, &in_pt, i)
+            {
+                Rung::Impl
+            } else {
+                rung
+            };
             for id in ids {
                 out.push(Tag {
                     id,
-                    rung,
+                    rung: r,
                     path: path.to_string(),
                     line: i + 1,
                 });
@@ -176,9 +219,9 @@ pub fn render(spec_ids: &BTreeSet<String>, tags: &[Tag]) -> String {
     );
     o.push_str("`docs/METHODOLOGY.md`; only rungs listed in `ACTIVE` (`xtask/src/matrix.rs`) are enforced.\n");
     o.push_str(
-        "A tag on a non-test item in a file that also contains tests counts as unit/property\n",
+        "Unit/property and bounded-model coverage counts only tags within 8 lines above a test fn\n",
     );
-    o.push_str("coverage; a tag in a file with no tests is an implementation annotation only.\n\n");
+    o.push_str("(`#[test]`, or a fn inside `proptest!`). A tag on any other item is an implementation\nannotation: listed under `impl annotation`, never counted as coverage in any column.\n\n");
     o.push_str(
         "Status: `covered (n)` has n tags; `UNCOVERED` is an enforced gap; `planned` is required\n",
     );
@@ -330,14 +373,52 @@ mod tests {
         );
         assert_eq!(classify("crates/keel-sim/src/lib.rs", ""), Rung::Dst);
         assert_eq!(classify("crates/keel-core/tests/other.rs", ""), Rung::Unit);
-        assert_eq!(
-            classify("crates/keel-core/src/a.rs", "#[test]\nfn t(){}"),
-            Rung::Unit
+        assert_eq!(classify("crates/keel-core/src/a.rs", ""), Rung::Unit);
+        assert_eq!(classify("docs/x.md", ""), Rung::Impl);
+    }
+
+    // covers: (tooling)
+    #[test]
+    fn test_site_tag_is_covered_and_impl_annotation_is_not() {
+        let src = "// covers: P4\npub fn ready() {}\n\n\n\n\n\n\n\n\n#[cfg(test)]\nmod t {\n    // covers: P8\n    #[test]\n    fn x() {}\n}\n";
+        let tags = scan_text("crates/a/src/x.rs", src);
+        let got: Vec<(&str, Rung)> = tags.iter().map(|t| (t.id.as_str(), t.rung)).collect();
+        assert_eq!(got, [("P4", Rung::Impl), ("P8", Rung::Unit)]);
+    }
+
+    // covers: (tooling)
+    #[test]
+    fn tag_more_than_8_lines_above_test_is_impl() {
+        let src = "// covers: P1\n\n\n\n\n\n\n\n\n#[test]\nfn x() {}\n";
+        let tags = scan_text("crates/a/src/x.rs", src);
+        assert_eq!(tags[0].rung, Rung::Impl);
+    }
+
+    // covers: (tooling)
+    #[test]
+    fn proptest_fn_and_explore_sites() {
+        let src = "proptest! {\n    // covers: P2\n    fn p(x in 0..1) {}\n}\n// covers: P3\nfn helper() {}\n";
+        let tags = scan_text("crates/a/tests/p.rs", src);
+        assert_eq!((tags[0].id.as_str(), tags[0].rung), ("P2", Rung::Unit));
+        assert_eq!((tags[1].id.as_str(), tags[1].rung), ("P3", Rung::Impl));
+        let src =
+            "// covers: P1\nfn helper() {}\n\n\n\n\n\n\n\n\n// covers: P2\n#[test]\nfn t() {}\n";
+        let tags = scan_text("crates/keel-core/tests/explore.rs", src);
+        assert_eq!(tags[0].rung, Rung::Impl);
+        assert_eq!(tags[1].rung, Rung::ModelBounded);
+    }
+
+    // covers: (tooling)
+    #[test]
+    fn impl_annotation_only_active_pair_is_uncovered() {
+        let spec: BTreeSet<String> = ["P4"].iter().map(|s| s.to_string()).collect();
+        let tags = scan_text(
+            "crates/a/src/x.rs",
+            "// covers: P4\npub fn f() {}\n\n\n\n\n\n\n\n\n#[test]\nfn t() {}\n",
         );
-        assert_eq!(
-            classify("crates/keel-core/src/a.rs", "fn f(){}"),
-            Rung::Impl
-        );
+        assert_eq!(tags[0].rung, Rung::Impl);
+        let errs = check(&spec, &tags);
+        assert!(errs.iter().any(|e| e.contains("uncovered: P4")), "{errs:?}");
     }
 
     // covers: (tooling)

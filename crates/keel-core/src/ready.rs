@@ -54,6 +54,7 @@ mod tests {
     use super::*;
     use Conclusion::*;
 
+    // covers: P4
     #[test]
     fn waits_until_all_needs_done() {
         assert_eq!(
@@ -62,6 +63,7 @@ mod tests {
         );
     }
 
+    // covers: P4
     #[test]
     fn implicit_success_skips_on_failure() {
         assert_eq!(

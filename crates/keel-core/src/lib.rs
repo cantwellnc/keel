@@ -393,6 +393,7 @@ mod tests {
         );
     }
 
+    // covers: (misuse-resistance, rung 2)
     #[test]
     fn config_rejects_illegal_values() {
         assert_eq!(Config::new(10, 1), Err(ConfigError::LeaseTtlTooShort));
