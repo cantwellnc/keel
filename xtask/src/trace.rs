@@ -70,7 +70,7 @@ pub fn classify(path: &str, text: &str) -> Rung {
         }
     }
     let has_tests =
-        path.contains("/tests/") || text.contains("#[test]") || text.contains("proptest!");
+        path.contains("/tests/") || text.contains("#[test") || text.contains("proptest!");
     if path.ends_with(".rs") && has_tests {
         Rung::Unit
     } else {

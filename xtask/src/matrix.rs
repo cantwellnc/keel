@@ -108,6 +108,7 @@ pub fn expand_ids(cell: &str) -> Vec<String> {
     vec![cell.to_string()]
 }
 
+#[cfg(test)]
 fn parse_cell(cell: &str) -> Req {
     let c = cell.trim();
     if c.starts_with('●') {
@@ -120,6 +121,7 @@ fn parse_cell(cell: &str) -> Req {
 }
 
 /// Parse the matrix table out of METHODOLOGY.md, expanded to one row per ID.
+#[cfg(test)]
 pub fn parse_matrix_md(md: &str) -> Vec<(String, [Req; 5])> {
     let mut out = Vec::new();
     let mut in_table = false;
