@@ -15,24 +15,24 @@ by the matrix but not yet enforced; `stretch` is a stretch goal; `–` is not ap
 
 | ID | proof | model | model (bounded stand-in) | inductive | dst | unit/property |
 |----|----|----|----|----|----|----|
-| P1 | planned | planned | covered (6) | planned | planned | covered (2) |
-| P2 | planned | planned | covered (3) | planned | planned | covered (1) |
-| P3 | planned | planned | covered (5) | planned | planned | covered (2) |
-| P4 | planned | planned | – | stretch | planned | covered (1) |
+| P1 | planned | planned | covered (6) | planned | planned | covered (8) |
+| P2 | planned | planned | covered (3) | planned | planned | covered (13) |
+| P3 | planned | planned | covered (5) | planned | planned | covered (11) |
+| P4 | planned | planned | – | stretch | planned | covered (6) |
 | P5 | stretch | planned | – | stretch | planned | planned |
 | P6 | – | planned | – | – | planned | planned |
 | P7 | – | – | – | – | planned | planned |
-| P8 | planned | – | – | – | planned | covered (1) |
+| P8 | planned | – | – | – | planned | covered (5) |
 | L1 | – | planned | – | – | planned | – |
-| L2 | – | planned | covered (2) | – | planned | covered (1) |
+| L2 | – | planned | covered (2) | – | planned | covered (6) |
 | L3 | – | planned | – | – | planned | – |
-| L4 | – | planned | – | – | planned | – |
-| R1 | – | – | covered (1) | – | – | covered (1) |
-| R2 | – | – | covered (6) | – | – | covered (2) |
-| R3 | – | – | covered (3) | – | – | covered (2) |
-| R4 | – | – | covered (3) | – | – | covered (2) |
-| R5 | – | – | covered (2) | – | – | covered (1) |
-| R6 | – | – | covered (2) | – | – | – |
+| L4 | – | planned | – | – | planned | covered (2) |
+| R1 | – | – | covered (1) | – | – | covered (6) |
+| R2 | – | – | covered (6) | – | – | covered (6) |
+| R3 | – | – | covered (3) | – | – | covered (9) |
+| R4 | – | – | covered (3) | – | – | covered (6) |
+| R5 | – | – | covered (2) | – | – | covered (4) |
+| R6 | – | – | covered (2) | – | – | covered (4) |
 | A1 | – | – | – | – | – | – |
 | A2 | – | – | – | – | – | – |
 | A3 | – | – | – | – | – | – |
@@ -52,7 +52,7 @@ by the matrix but not yet enforced; `stretch` is a stretch goal; `–` is not ap
 | model (bounded, in-Rust stand-in) | covered (6) | `crates/keel-core/tests/explore.rs:379`, `crates/keel-core/tests/explore.rs:391`, `crates/keel-core/tests/explore.rs:412`, `crates/keel-core/tests/explore.rs:429`, `crates/keel-core/tests/explore.rs:480`, `crates/keel-core/tests/explore.rs:562` |
 | inductive | planned |  |
 | dst | planned |  |
-| unit/property | covered (2) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/src/lib.rs:320` |
+| unit/property | covered (8) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/src/lib.rs:320`, `crates/keel-core/tests/properties.rs:390`, `crates/keel-core/tests/properties.rs:463`, `crates/keel-core/tests/properties.rs:493`, `crates/keel-core/tests/properties.rs:527`, `crates/keel-core/tests/properties.rs:541`, `crates/keel-core/tests/properties.rs:831` |
 
 ### P2
 
@@ -63,7 +63,7 @@ by the matrix but not yet enforced; `stretch` is a stretch goal; `–` is not ap
 | model (bounded, in-Rust stand-in) | covered (3) | `crates/keel-core/tests/explore.rs:379`, `crates/keel-core/tests/explore.rs:391`, `crates/keel-core/tests/explore.rs:562` |
 | inductive | planned |  |
 | dst | planned |  |
-| unit/property | covered (1) | `crates/keel-core/src/lib.rs:184` |
+| unit/property | covered (13) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/tests/properties.rs:390`, `crates/keel-core/tests/properties.rs:560`, `crates/keel-core/tests/properties.rs:598`, `crates/keel-core/tests/properties.rs:607`, `crates/keel-core/tests/properties.rs:719`, `crates/keel-core/tests/properties.rs:789`, `crates/keel-core/tests/properties.rs:969`, `crates/keel-core/tests/properties.rs:980`, `crates/keel-core/tests/properties.rs:1056`, `crates/keel-core/tests/properties.rs:1101`, `crates/keel-core/tests/properties.rs:1150`, `crates/keel-core/tests/properties.rs:1183` |
 | impl annotation (not coverage) | (1) | `crates/keel-core/src/monitor.rs:24` |
 
 ### P3
@@ -75,7 +75,7 @@ by the matrix but not yet enforced; `stretch` is a stretch goal; `–` is not ap
 | model (bounded, in-Rust stand-in) | covered (5) | `crates/keel-core/tests/explore.rs:379`, `crates/keel-core/tests/explore.rs:391`, `crates/keel-core/tests/explore.rs:447`, `crates/keel-core/tests/explore.rs:471`, `crates/keel-core/tests/explore.rs:562` |
 | inductive | planned |  |
 | dst | planned |  |
-| unit/property | covered (2) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/src/lib.rs:382` |
+| unit/property | covered (11) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/src/lib.rs:382`, `crates/keel-core/tests/properties.rs:390`, `crates/keel-core/tests/properties.rs:658`, `crates/keel-core/tests/properties.rs:682`, `crates/keel-core/tests/properties.rs:699`, `crates/keel-core/tests/properties.rs:855`, `crates/keel-core/tests/properties.rs:969`, `crates/keel-core/tests/properties.rs:980`, `crates/keel-core/tests/properties.rs:1018`, `crates/keel-core/tests/properties.rs:1183` |
 | impl annotation (not coverage) | (1) | `crates/keel-core/src/monitor.rs:24` |
 
 ### P4
@@ -86,7 +86,7 @@ by the matrix but not yet enforced; `stretch` is a stretch goal; `–` is not ap
 | model | planned |  |
 | inductive | stretch |  |
 | dst | planned |  |
-| unit/property | covered (1) | `crates/keel-core/src/ready.rs:29` |
+| unit/property | covered (6) | `crates/keel-core/src/ready.rs:29`, `crates/keel-core/tests/properties.rs:1306`, `crates/keel-core/tests/properties.rs:1312`, `crates/keel-core/tests/properties.rs:1327`, `crates/keel-core/tests/properties.rs:1337`, `crates/keel-core/tests/properties.rs:1344` |
 
 ### P5
 
@@ -119,7 +119,7 @@ by the matrix but not yet enforced; `stretch` is a stretch goal; `–` is not ap
 |----|----|----|
 | proof | planned |  |
 | dst | planned |  |
-| unit/property | covered (1) | `crates/keel-core/src/conclusion.rs:9` |
+| unit/property | covered (5) | `crates/keel-core/src/conclusion.rs:9`, `crates/keel-core/tests/properties.rs:1372`, `crates/keel-core/tests/properties.rs:1378`, `crates/keel-core/tests/properties.rs:1397`, `crates/keel-core/tests/properties.rs:1410` |
 
 ## Liveness properties (L)
 
@@ -137,7 +137,7 @@ by the matrix but not yet enforced; `stretch` is a stretch goal; `–` is not ap
 | model | planned |  |
 | model (bounded, in-Rust stand-in) | covered (2) | `crates/keel-core/tests/explore.rs:391`, `crates/keel-core/tests/explore.rs:465` |
 | dst | planned |  |
-| unit/property | covered (1) | `crates/keel-core/src/lib.rs:405` |
+| unit/property | covered (6) | `crates/keel-core/src/lib.rs:405`, `crates/keel-core/tests/properties.rs:751`, `crates/keel-core/tests/properties.rs:789`, `crates/keel-core/tests/properties.rs:931`, `crates/keel-core/tests/properties.rs:1216`, `crates/keel-core/tests/properties.rs:1238` |
 
 ### L3
 
@@ -152,6 +152,7 @@ by the matrix but not yet enforced; `stretch` is a stretch goal; `–` is not ap
 |----|----|----|
 | model | planned |  |
 | dst | planned |  |
+| unit/property | covered (2) | `crates/keel-core/tests/properties.rs:1199`, `crates/keel-core/tests/properties.rs:1238` |
 
 ## Protocol rules (R)
 
@@ -160,41 +161,42 @@ by the matrix but not yet enforced; `stretch` is a stretch goal; `–` is not ap
 | Rung | Status | Locations |
 |----|----|----|
 | model (bounded, in-Rust stand-in) | covered (1) | `crates/keel-core/tests/explore.rs:391` |
-| unit/property | covered (1) | `crates/keel-core/src/lib.rs:184` |
+| unit/property | covered (6) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/tests/properties.rs:390`, `crates/keel-core/tests/properties.rs:560`, `crates/keel-core/tests/properties.rs:719`, `crates/keel-core/tests/properties.rs:789`, `crates/keel-core/tests/properties.rs:1150` |
 
 ### R2
 
 | Rung | Status | Locations |
 |----|----|----|
 | model (bounded, in-Rust stand-in) | covered (6) | `crates/keel-core/tests/explore.rs:379`, `crates/keel-core/tests/explore.rs:391`, `crates/keel-core/tests/explore.rs:412`, `crates/keel-core/tests/explore.rs:429`, `crates/keel-core/tests/explore.rs:480`, `crates/keel-core/tests/explore.rs:562` |
-| unit/property | covered (2) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/src/lib.rs:320` |
+| unit/property | covered (6) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/src/lib.rs:320`, `crates/keel-core/tests/properties.rs:463`, `crates/keel-core/tests/properties.rs:493`, `crates/keel-core/tests/properties.rs:527`, `crates/keel-core/tests/properties.rs:541` |
 
 ### R3
 
 | Rung | Status | Locations |
 |----|----|----|
 | model (bounded, in-Rust stand-in) | covered (3) | `crates/keel-core/tests/explore.rs:391`, `crates/keel-core/tests/explore.rs:456`, `crates/keel-core/tests/explore.rs:465` |
-| unit/property | covered (2) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/src/lib.rs:405` |
+| unit/property | covered (9) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/src/lib.rs:405`, `crates/keel-core/tests/properties.rs:390`, `crates/keel-core/tests/properties.rs:751`, `crates/keel-core/tests/properties.rs:789`, `crates/keel-core/tests/properties.rs:931`, `crates/keel-core/tests/properties.rs:1199`, `crates/keel-core/tests/properties.rs:1216`, `crates/keel-core/tests/properties.rs:1238` |
 
 ### R4
 
 | Rung | Status | Locations |
 |----|----|----|
 | model (bounded, in-Rust stand-in) | covered (3) | `crates/keel-core/tests/explore.rs:379`, `crates/keel-core/tests/explore.rs:391`, `crates/keel-core/tests/explore.rs:420` |
-| unit/property | covered (2) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/src/lib.rs:349` |
+| unit/property | covered (6) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/src/lib.rs:349`, `crates/keel-core/tests/properties.rs:390`, `crates/keel-core/tests/properties.rs:831`, `crates/keel-core/tests/properties.rs:872`, `crates/keel-core/tests/properties.rs:917` |
 
 ### R5
 
 | Rung | Status | Locations |
 |----|----|----|
 | model (bounded, in-Rust stand-in) | covered (2) | `crates/keel-core/tests/explore.rs:391`, `crates/keel-core/tests/explore.rs:447` |
-| unit/property | covered (1) | `crates/keel-core/src/lib.rs:184` |
+| unit/property | covered (4) | `crates/keel-core/src/lib.rs:184`, `crates/keel-core/tests/properties.rs:390`, `crates/keel-core/tests/properties.rs:855`, `crates/keel-core/tests/properties.rs:949` |
 
 ### R6
 
 | Rung | Status | Locations |
 |----|----|----|
 | model (bounded, in-Rust stand-in) | covered (2) | `crates/keel-core/tests/explore.rs:391`, `crates/keel-core/tests/explore.rs:562` |
+| unit/property | covered (4) | `crates/keel-core/tests/properties.rs:560`, `crates/keel-core/tests/properties.rs:969`, `crates/keel-core/tests/properties.rs:980`, `crates/keel-core/tests/properties.rs:1072` |
 | impl annotation (not coverage) | (1) | `crates/keel-core/src/monitor.rs:24` |
 
 ## Assumptions (A, not enforced)
