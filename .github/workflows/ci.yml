@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs the channel and components pinned in rust-toolchain.toml.
+      - name: Install toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Hygiene (unsafe / sorry / axiom)
+        run: scripts/hygiene.sh
+
+      - name: Hygiene self-test (non-vacuity)
+        run: scripts/hygiene.sh --self-test
+
+      # TODO(later task): the steps below are not wired yet; uncomment when the
+      # tools exist. Do not enable them before they pass.
+      # - name: Trace coverage
+      #   run: cargo xtask trace --check
+      # - name: Mutation testing (keel-core, no new survivors)
+      #   run: cargo mutants -p keel-core
+      # - name: DST seeds
+      #   run: cargo run -p keel-sim -- <seeds>   # TODO: real invocation
