@@ -100,7 +100,7 @@ fn proptest_lines(lines: &[&str]) -> Vec<bool> {
     out
 }
 
-/// Does a test fn (`#[test]` attribute, or a fn in a `proptest!` block) start within
+/// Does a test fn (test attribute, or a fn in a `proptest!` block) start within
 /// [`TEST_SITE_WINDOW`] lines below line index `i`?
 fn at_test_site(lines: &[&str], in_pt: &[bool], i: usize) -> bool {
     let end = (i + 1 + TEST_SITE_WINDOW).min(lines.len());
