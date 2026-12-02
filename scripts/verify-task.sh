@@ -30,8 +30,9 @@ RESULTS=(); FAILED=0
 LOG_DIR="${TMPDIR:-/tmp}/keel-verify.$$"; mkdir -p "$LOG_DIR"
 gate() { # gate <name> <command...>
   local name="$1"; shift
-  if "$@" >"$LOG_DIR/$name.log" 2>&1; then RESULTS+=("PASS  $name")
-  else RESULTS+=("FAIL  $name   (log: $LOG_DIR/$name.log)"); FAILED=1; fi
+  local file="${name//[^A-Za-z0-9_.-]/_}"   # sanitize: names may contain / or spaces
+  if "$@" >"$LOG_DIR/$file.log" 2>&1; then RESULTS+=("PASS  $name")
+  else RESULTS+=("FAIL  $name   (log: $LOG_DIR/$file.log)"); FAILED=1; fi
 }
 
 changed_files() {
@@ -116,14 +117,14 @@ gate witness g_witness
 gate formal  g_formal
 [[ $MUTANTS -eq 1 ]] && gate mutants g_mutants
 for c in "${CHECKS[@]:-}"; do
-  [[ -n "$c" ]] && gate "check:${c%% *}" bash -c "$c"
+  [[ -n "$c" ]] && gate "check:$c" bash -c "$c"
 done
 
 printf '%s\n' "${RESULTS[@]}"
 if [[ $FAILED -ne 0 ]]; then
   for r in "${RESULTS[@]}"; do
     [[ "$r" == FAIL* ]] || continue
-    n="$(sed -E 's/^FAIL  ([^ ]+).*/\1/' <<<"$r")"; echo "--- $n ---"; tail -15 "$LOG_DIR/$n.log"
+    n="$(sed -E 's/^FAIL  (.*)   \(log: .*/\1/' <<<"$r")"; f="${n//[^A-Za-z0-9_.-]/_}"; echo "--- $n ---"; tail -15 "$LOG_DIR/$f.log"
   done
   echo "VERIFY: FAIL"; exit 1
 fi
