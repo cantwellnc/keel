@@ -8,7 +8,10 @@ use crate::Conclusion;
 
 // covers: P8
 pub fn run_conclusion(jobs: &[Conclusion]) -> Conclusion {
-    if jobs.iter().any(|c| matches!(c, Conclusion::Failure | Conclusion::RunnerLost)) {
+    if jobs
+        .iter()
+        .any(|c| matches!(c, Conclusion::Failure | Conclusion::RunnerLost))
+    {
         Conclusion::Failure
     } else if jobs.contains(&Conclusion::Cancelled) {
         Conclusion::Cancelled
@@ -24,6 +27,7 @@ mod tests {
     use super::*;
     use Conclusion::*;
 
+    // covers: P8
     #[test]
     fn failure_dominates() {
         assert_eq!(run_conclusion(&[Success, Cancelled, Failure]), Failure);

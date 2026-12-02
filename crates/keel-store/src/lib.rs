@@ -12,7 +12,9 @@ pub struct AttemptId(pub u128);
 #[derive(Debug, PartialEq, Eq)]
 pub enum CasError {
     /// Someone else committed first; re-read and re-run `keel_core::transition`.
-    VersionConflict { current: JobAttempt },
+    VersionConflict {
+        current: JobAttempt,
+    },
     NotFound,
     Unavailable,
 }

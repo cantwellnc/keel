@@ -36,9 +36,19 @@ pub enum Conclusion {
 pub enum State {
     Blocked,
     Queued,
-    Leased { runner: RunnerId, fence: Fence, expires_at: Millis },
-    Running { runner: RunnerId, fence: Fence, expires_at: Millis },
-    Done { conclusion: Conclusion },
+    Leased {
+        runner: RunnerId,
+        fence: Fence,
+        expires_at: Millis,
+    },
+    Running {
+        runner: RunnerId,
+        fence: Fence,
+        expires_at: Millis,
+    },
+    Done {
+        conclusion: Conclusion,
+    },
 }
 
 impl State {
@@ -66,7 +76,12 @@ pub struct JobAttempt {
 
 impl JobAttempt {
     pub const fn new() -> Self {
-        JobAttempt { state: State::Blocked, next_fence: 1, reassigned: 0, version: 0 }
+        JobAttempt {
+            state: State::Blocked,
+            next_fence: 1,
+            reassigned: 0,
+            version: 0,
+        }
     }
 }
 
@@ -104,7 +119,10 @@ impl Config {
         if max_reassign > 10 {
             return Err(ConfigError::MaxReassignTooLarge);
         }
-        Ok(Config { lease_ttl, max_reassign })
+        Ok(Config {
+            lease_ttl,
+            max_reassign,
+        })
     }
     pub fn lease_ttl(&self) -> Millis {
         self.lease_ttl
@@ -117,13 +135,29 @@ impl Config {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Command {
     /// Planner: all `needs` done and `if:` evaluated (P4). `run = false` means skip.
-    DepsResolved { run: bool },
-    Lease { runner: RunnerId, now: Millis },
-    Start { fence: Fence, now: Millis },
-    Heartbeat { fence: Fence, now: Millis },
-    Complete { fence: Fence, conclusion: RunnerConclusion },
+    DepsResolved {
+        run: bool,
+    },
+    Lease {
+        runner: RunnerId,
+        now: Millis,
+    },
+    Start {
+        fence: Fence,
+        now: Millis,
+    },
+    Heartbeat {
+        fence: Fence,
+        now: Millis,
+    },
+    Complete {
+        fence: Fence,
+        conclusion: RunnerConclusion,
+    },
     /// The only clock-driven transition (R3).
-    Expire { now: Millis },
+    Expire {
+        now: Millis,
+    },
     Cancel,
 }
 
@@ -156,32 +190,58 @@ pub fn transition(cfg: &Config, rec: &JobAttempt, cmd: &Command) -> Result<JobAt
         (Done { .. }, _) => return Err(Reject::InvalidState),
 
         (Blocked, Command::DepsResolved { run: true }) => Queued,
-        (Blocked, Command::DepsResolved { run: false }) => Done { conclusion: Conclusion::Skipped },
+        (Blocked, Command::DepsResolved { run: false }) => Done {
+            conclusion: Conclusion::Skipped,
+        },
 
         (Queued, Command::Lease { runner, now }) => {
             let fence = Fence(rec.next_fence);
             next.next_fence = rec.next_fence.checked_add(1).ok_or(Reject::Overflow)?;
-            Leased { runner, fence, expires_at: deadline(cfg, now)? }
+            Leased {
+                runner,
+                fence,
+                expires_at: deadline(cfg, now)?,
+            }
         }
 
         (Leased { runner, fence, .. }, Command::Start { fence: f, now }) => {
             check_fence(fence, f)?;
-            Running { runner, fence, expires_at: deadline(cfg, now)? }
+            Running {
+                runner,
+                fence,
+                expires_at: deadline(cfg, now)?,
+            }
         }
 
         (Leased { runner, fence, .. }, Command::Heartbeat { fence: f, now }) => {
             check_fence(fence, f)?;
-            Leased { runner, fence, expires_at: deadline(cfg, now)? }
+            Leased {
+                runner,
+                fence,
+                expires_at: deadline(cfg, now)?,
+            }
         }
         (Running { runner, fence, .. }, Command::Heartbeat { fence: f, now }) => {
             check_fence(fence, f)?;
-            Running { runner, fence, expires_at: deadline(cfg, now)? }
+            Running {
+                runner,
+                fence,
+                expires_at: deadline(cfg, now)?,
+            }
         }
 
         // R4: accepted regardless of deadline as long as the fence is current.
-        (Running { fence, .. }, Command::Complete { fence: f, conclusion }) => {
+        (
+            Running { fence, .. },
+            Command::Complete {
+                fence: f,
+                conclusion,
+            },
+        ) => {
             check_fence(fence, f)?;
-            Done { conclusion: conclusion.into() }
+            Done {
+                conclusion: conclusion.into(),
+            }
         }
 
         (Leased { expires_at, .. } | Running { expires_at, .. }, Command::Expire { now }) => {
@@ -189,7 +249,9 @@ pub fn transition(cfg: &Config, rec: &JobAttempt, cmd: &Command) -> Result<JobAt
                 return Err(Reject::NotExpired);
             }
             if rec.reassigned >= cfg.max_reassign {
-                Done { conclusion: Conclusion::RunnerLost }
+                Done {
+                    conclusion: Conclusion::RunnerLost,
+                }
             } else {
                 next.reassigned = rec.reassigned.checked_add(1).ok_or(Reject::Overflow)?;
                 Queued
@@ -197,7 +259,9 @@ pub fn transition(cfg: &Config, rec: &JobAttempt, cmd: &Command) -> Result<JobAt
         }
 
         // R5: cancellation is a state transition.
-        (_, Command::Cancel) => Done { conclusion: Conclusion::Cancelled },
+        (_, Command::Cancel) => Done {
+            conclusion: Conclusion::Cancelled,
+        },
 
         // A fenced command against a state with a different/no fence is stale, not invalid,
         // so runners get one clear signal: "you no longer own this job."
@@ -208,7 +272,11 @@ pub fn transition(cfg: &Config, rec: &JobAttempt, cmd: &Command) -> Result<JobAt
             | Command::Heartbeat { fence: f, .. }
             | Command::Complete { fence: f, .. },
         ) => {
-            return Err(if s.current_fence() == Some(f) { Reject::InvalidState } else { Reject::StaleFence });
+            return Err(if s.current_fence() == Some(f) {
+                Reject::InvalidState
+            } else {
+                Reject::StaleFence
+            });
         }
         _ => return Err(Reject::InvalidState),
     };
@@ -256,10 +324,25 @@ mod tests {
         let b = RunnerId(2);
         let mut r = step(&JobAttempt::new(), Command::DepsResolved { run: true });
         r = step(&r, Command::Lease { runner: a, now: 0 });
-        r = step(&r, Command::Start { fence: Fence(1), now: 0 });
+        r = step(
+            &r,
+            Command::Start {
+                fence: Fence(1),
+                now: 0,
+            },
+        );
         r = step(&r, Command::Expire { now: 10_000 }); // runner A paused
-        r = step(&r, Command::Lease { runner: b, now: 10_001 });
-        let zombie = Command::Complete { fence: Fence(1), conclusion: RunnerConclusion::Success };
+        r = step(
+            &r,
+            Command::Lease {
+                runner: b,
+                now: 10_001,
+            },
+        );
+        let zombie = Command::Complete {
+            fence: Fence(1),
+            conclusion: RunnerConclusion::Success,
+        };
         assert_eq!(transition(&cfg(), &r, &zombie), Err(Reject::StaleFence));
     }
 
@@ -267,24 +350,57 @@ mod tests {
     #[test]
     fn late_completion_with_current_fence_is_accepted() {
         let mut r = step(&JobAttempt::new(), Command::DepsResolved { run: true });
-        r = step(&r, Command::Lease { runner: RunnerId(1), now: 0 });
-        r = step(&r, Command::Start { fence: Fence(1), now: 0 });
-        let r = step(&r, Command::Complete { fence: Fence(1), conclusion: RunnerConclusion::Success });
-        assert_eq!(r.state, State::Done { conclusion: Conclusion::Success });
+        r = step(
+            &r,
+            Command::Lease {
+                runner: RunnerId(1),
+                now: 0,
+            },
+        );
+        r = step(
+            &r,
+            Command::Start {
+                fence: Fence(1),
+                now: 0,
+            },
+        );
+        let r = step(
+            &r,
+            Command::Complete {
+                fence: Fence(1),
+                conclusion: RunnerConclusion::Success,
+            },
+        );
+        assert_eq!(
+            r.state,
+            State::Done {
+                conclusion: Conclusion::Success
+            }
+        );
     }
 
     // covers: P3
     #[test]
     fn done_is_terminal() {
         let r = step(&JobAttempt::new(), Command::Cancel);
-        assert_eq!(transition(&cfg(), &r, &Command::DepsResolved { run: true }), Err(Reject::InvalidState));
-        assert_eq!(transition(&cfg(), &r, &Command::Cancel), Err(Reject::InvalidState));
+        assert_eq!(
+            transition(&cfg(), &r, &Command::DepsResolved { run: true }),
+            Err(Reject::InvalidState)
+        );
+        assert_eq!(
+            transition(&cfg(), &r, &Command::Cancel),
+            Err(Reject::InvalidState)
+        );
     }
 
+    // covers: (misuse-resistance, rung 2)
     #[test]
     fn config_rejects_illegal_values() {
         assert_eq!(Config::new(10, 1), Err(ConfigError::LeaseTtlTooShort));
-        assert_eq!(Config::new(10_000, 99), Err(ConfigError::MaxReassignTooLarge));
+        assert_eq!(
+            Config::new(10_000, 99),
+            Err(ConfigError::MaxReassignTooLarge)
+        );
     }
 
     // covers: L2 (bounded), R3
@@ -292,9 +408,25 @@ mod tests {
     fn exhausted_reassignments_end_in_runner_lost() {
         let mut r = step(&JobAttempt::new(), Command::DepsResolved { run: true });
         for i in 0..=2u64 {
-            r = step(&r, Command::Lease { runner: RunnerId(1), now: i * 20_000 });
-            r = step(&r, Command::Expire { now: i * 20_000 + 10_000 });
+            r = step(
+                &r,
+                Command::Lease {
+                    runner: RunnerId(1),
+                    now: i * 20_000,
+                },
+            );
+            r = step(
+                &r,
+                Command::Expire {
+                    now: i * 20_000 + 10_000,
+                },
+            );
         }
-        assert_eq!(r.state, State::Done { conclusion: Conclusion::RunnerLost });
+        assert_eq!(
+            r.state,
+            State::Done {
+                conclusion: Conclusion::RunnerLost
+            }
+        );
     }
 }

@@ -36,8 +36,8 @@ pub fn check(before: &JobAttempt, after: &JobAttempt) -> Result<(), Violation> {
         if f.0 >= after.next_fence {
             return Err(Violation::FenceFromFuture);
         }
-        let newly_leased = matches!(after.state, State::Leased { .. })
-            && before.state.current_fence() != Some(f);
+        let newly_leased =
+            matches!(after.state, State::Leased { .. }) && before.state.current_fence() != Some(f);
         if newly_leased && f.0 != before.next_fence {
             return Err(Violation::FenceNotFresh);
         }
