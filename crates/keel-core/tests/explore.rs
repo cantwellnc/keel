@@ -29,11 +29,35 @@ fn commands(w: &World) -> Vec<(Option<usize>, Command)> {
         (None, Command::Cancel),
     ];
     for r in 0..2 {
-        out.push((Some(r), Command::Lease { runner: RunnerId(r as u32), now: w.now }));
+        out.push((
+            Some(r),
+            Command::Lease {
+                runner: RunnerId(r as u32),
+                now: w.now,
+            },
+        ));
         if let Some(f) = w.held[r] {
-            out.push((Some(r), Command::Start { fence: f, now: w.now }));
-            out.push((Some(r), Command::Heartbeat { fence: f, now: w.now }));
-            out.push((Some(r), Command::Complete { fence: f, conclusion: RunnerConclusion::Success }));
+            out.push((
+                Some(r),
+                Command::Start {
+                    fence: f,
+                    now: w.now,
+                },
+            ));
+            out.push((
+                Some(r),
+                Command::Heartbeat {
+                    fence: f,
+                    now: w.now,
+                },
+            ));
+            out.push((
+                Some(r),
+                Command::Complete {
+                    fence: f,
+                    conclusion: RunnerConclusion::Success,
+                },
+            ));
         }
     }
     out
@@ -41,7 +65,12 @@ fn commands(w: &World) -> Vec<(Option<usize>, Command)> {
 
 /// Explore every reachable world to `depth`. Returns (states visited, rejected stale writes).
 fn explore(depth: usize, cfg: &Config) -> (usize, usize) {
-    let init = World { job: JobAttempt::new(), held: [None, None], completions: 0, now: 0 };
+    let init = World {
+        job: JobAttempt::new(),
+        held: [None, None],
+        completions: 0,
+        now: 0,
+    };
     let mut seen = HashSet::from([init]);
     let mut q = VecDeque::from([(init, 0usize)]);
     let mut stale_rejections = 0;

@@ -56,13 +56,22 @@ mod tests {
 
     #[test]
     fn waits_until_all_needs_done() {
-        assert_eq!(ready(&[Some(Success), None], StatusGate::Always), Readiness::Wait);
+        assert_eq!(
+            ready(&[Some(Success), None], StatusGate::Always),
+            Readiness::Wait
+        );
     }
 
     #[test]
     fn implicit_success_skips_on_failure() {
-        assert_eq!(ready(&[Some(Failure)], StatusGate::ImplicitSuccess), Readiness::Skip);
-        assert_eq!(ready(&[Some(Failure)], StatusGate::Always), Readiness::Evaluate);
+        assert_eq!(
+            ready(&[Some(Failure)], StatusGate::ImplicitSuccess),
+            Readiness::Skip
+        );
+        assert_eq!(
+            ready(&[Some(Failure)], StatusGate::Always),
+            Readiness::Evaluate
+        );
         assert_eq!(ready(&[], StatusGate::ImplicitSuccess), Readiness::Evaluate);
     }
 }

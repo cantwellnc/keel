@@ -13,3 +13,7 @@ unsafe_code = "forbid"
 [workspace.lints.clippy]
 unwrap_used = "deny"
 panic = "deny"
+
+[workspace.lints.cargo]
+# Stub crates declare deps they will use in later phases.
+unused_dependencies = "allow"
