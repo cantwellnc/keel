@@ -1,0 +1,12 @@
+[package]
+name = "keel-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+keel-core = { path = "../keel-core" }
+keel-workflow = { path = "../keel-workflow" }
